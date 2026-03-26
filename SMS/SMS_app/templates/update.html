@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS - Update Student</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <!-- Messages Toast Notification (Quick Win 1) -->
+    {% if messages %}
+    <div class="toast-container">
+        {% for message in messages %}
+        <div class="toast {% if message.tags %}{{ message.tags }}{% else %}success{% endif %}">
+            <i class="fas fa-check-circle"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-logo">SMS-----<span>Portal</span></div>
+        <div class="nav-links">
+            <a href="/Student/login/" {% if request.resolver_match.url_name == 'login' %}class="active"{% endif %}><i class="fas fa-sign-in-alt"></i> Login</a>
+            <a href="/Student/home/" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}><i class="fas fa-home"></i> Home</a>
+            <a href="/Student/Student/" {% if request.resolver_match.url_name == 'display' %}class="active"{% endif %}><i class="fas fa-users"></i> All Students</a>
+            <a href="/Student/insert-one/" {% if request.resolver_match.url_name == 'add_student' %}class="active"{% endif %}><i class="fas fa-user-plus"></i> Insert</a>
+            <a href="/Student/update-one/" {% if request.resolver_match.url_name == 'update_student' %}class="active"{% endif %}><i class="fas fa-edit"></i> Update</a>
+            <a href="/Student/delete-one/" {% if request.resolver_match.url_name == 'delete_student' %}class="active"{% endif %}><i class="fas fa-trash-alt"></i> Delete</a>
+            {% if user.is_authenticated %}
+                <a href="/Student/logout/"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="form-page update-page">
+        <div class="form-container update-wide">
+            <h1><i class="fas fa-user-edit"></i> Update Student</h1>
+            <p>Editing: <strong>{{data.s_name}}</strong> (Roll: {{data.roll}})</p>
+
+            <form method="POST" enctype="multipart/form-data" class="horizontal-form">
+                {% csrf_token %}
+
+                <!-- Roll Number (Disabled) -->
+                <div class="form-group">
+                    <label for="roll"><i class="fas fa-id-card"></i> Roll Number</label>
+                    <input type="number" id="roll" name="roll_no" value="{{data.roll}}" disabled>
+                    <small class="help-text"><i class="fas fa-lock"></i> Read-only</small>
+                </div>
+
+                <!-- Student Name -->
+                <div class="form-group">
+                    <label for="s_name"><i class="fas fa-user"></i> Student Name</label>
+                    <input type="text" id="s_name" name="sname" value="{{data.s_name}}" required>
+                </div>
+
+                <!-- Subject -->
+                <div class="form-group">
+                    <label for="subject"><i class="fas fa-book"></i> Subject</label>
+                    <input type="text" id="subject" name="sub" value="{{data.subject}}" required>
+                </div>
+
+                <!-- Marks -->
+                <div class="form-group">
+                    <label for="marks"><i class="fas fa-star"></i> Marks (%)</label>
+                    <input type="number" id="marks" name="mk" value="{{data.marks}}" step="0.01" min="0" max="100" required>
+                </div>
+
+                <!-- Update Photo (Optional) -->
+                <div class="form-group span-2">
+                    <label for="photo"><i class="fas fa-camera"></i> Update Photo (Optional)</label>
+                    <input type="file" id="photo" name="photo" accept="image/*">
+                    <small class="help-text"><i class="fas fa-info-circle"></i> Leave empty to keep</small>
+                </div>
+
+                <!-- Current Photo -->
+                {% if data.photo %}
+                <div class="form-group span-2">
+                    <label><i class="fas fa-image"></i> Current Photo</label>
+                    <div class="photo-preview">
+                        <img src="{{ data.photo.url }}" alt="{{ data.s_name }}">
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Buttons -->
+                <div class="form-buttons span-2">
+                    <button type="submit" class="btn-submit"><i class="fas fa-check"></i> Update</button>
+                    <a href="/Student/Student/" class="btn-cancel"><i class="fas fa-times"></i> Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

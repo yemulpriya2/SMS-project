@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SMS - Premium Dashboard</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <!-- Messages Toast Notification (Quick Win 1) -->
+    {% if messages %}
+    <div class="toast-container">
+        {% for message in messages %}
+        <div class="toast {% if message.tags %}{{ message.tags }}{% else %}success{% endif %}">
+            <i class="fas fa-check-circle"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Updated Navigation Bar with Home, Update, and Delete -->
+    <nav class="navbar">
+        <div class="nav-logo">SMS-----<span>PRO</span></div>
+        <div class="nav-links">
+            <a href="/Student/login/" {% if request.resolver_match.url_name == 'login' %}class="active"{% endif %}><i class="fas fa-sign-in-alt"></i> Login</a>
+            <a href="/Student/home/" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}><i class="fas fa-home"></i> Home</a>
+            <a href="/Student/Student/" {% if request.resolver_match.url_name == 'display' %}class="active"{% endif %}><i class="fas fa-users"></i> All Students</a>
+            <a href="/Student/insert-one/" {% if request.resolver_match.url_name == 'add_student' %}class="active"{% endif %}><i class="fas fa-plus-circle"></i> Insert</a>
+            <a href="/Student/update-one/" {% if request.resolver_match.url_name == 'update_student' %}class="active"{% endif %}><i class="fas fa-edit"></i> Update</a>
+            <a href="/Student/delete-one/" {% if request.resolver_match.url_name == 'delete_student' %}class="active"{% endif %}><i class="fas fa-trash-alt"></i> Delete</a>
+            {% if user.is_authenticated %}
+                <a href="/Student/logout/"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container display-container">
+        <div class="display-header">
+            <h1 class="display-title">Student Records</h1>
+            <p class="display-subtitle">Browsing all student profiles in the system.</p>
+        </div>
+
+        <!-- Search & Filter Bar (Quick Win 5) -->
+        <div class="search-container">
+            <form method="GET" class="search-form">
+                <input 
+                    type="text" 
+                    name="search" 
+                    placeholder="🔍 Search by name, roll, or subject..." 
+                    class="search-bar"
+                    value="{{ search_query }}"
+                >
+                <select name="subject" class="filter-btn">
+                    <option value="">All Subjects</option>
+                    {% for subj in subjects %}
+                    <option value="{{ subj }}" {% if filter_subject == subj %}selected{% endif %}>{{ subj }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="filter-btn filter-submit">
+                    <i class="fas fa-search"></i> Filter
+                </button>
+                {% if search_query or filter_subject %}
+                <a href="/Student/Student/" class="filter-btn filter-clear">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="student-grid">
+            {% for s in data %}
+            <div class="student-card">
+                <div class="student-avatar">
+                    {% if s.photo %}
+                        <img src="{{ s.photo.url }}" alt="{{ s.s_name }}">
+                    {% else %}
+                        <i class="fas fa-user-graduate"></i>
+                    {% endif %}
+                </div>
+                <div class="roll-tag">Roll No: {{ s.roll }}</div>
+                <h3 class="student-name">{{ s.s_name }}</h3>
+                
+                <div class="student-details">
+                    <div class="detail-item">
+                        <span>Subject</span>
+                        <strong>{{ s.subject }}</strong>
+                    </div>
+                    <div class="detail-item">
+                        <span>Performance</span>
+                        <strong>{{ s.marks }}%</strong>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <a href="/Student/update-one/{{ s.pk }}/" class="btn-card btn-edit"><i class="fas fa-user-edit"></i> Edit Profile</a>
+                    <a href="/Student/delete-one/{{ s.pk }}/" class="btn-card btn-delete"><i class="fas fa-user-minus"></i> Remove</a>
+                </div>
+            </div>
+            {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 100px; opacity: 0.5;">
+                <i class="fas fa-database" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                <h2>No records found. Please insert data.</h2>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
